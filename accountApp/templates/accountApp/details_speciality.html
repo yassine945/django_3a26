@@ -1,0 +1,10 @@
+<h1>{{ speciality.name }}</h1>
+<h2>Doctors</h2>
+<ul>
+    {% for doctor in speciality.doctors.all %}
+        <li>{{ doctor.username }}</li>
+    {% empty %}
+        <li>No doctors in this speciality.</li>
+    {% endfor %}
+</ul>
+<p><a href="{% url 'home' %}">Back to specialities</a></p>

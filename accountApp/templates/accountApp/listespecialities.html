@@ -1,0 +1,10 @@
+<h1>List of Specialities</h1>
+<p><a href="{% url 'add_speciality' %}">Add Speciality</a></p>
+<p><a href="{% url 'list_medecins' %}">View doctors</a></p>
+<ul>
+    {% for speciality in liste %}
+        <li><a href="{% url 'detail_speciality' speciality.id %}">{{ speciality.name }}</a></li>
+    {% empty %}
+        <li>No specialities found.</li>
+    {% endfor %}
+</ul>
