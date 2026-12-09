@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Liste des patients</h1>
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  Connecté : {{ user.username }} <button type="submit">Déconnexion</button>
+</form>
+{% else %}
+<p><a href="{% url 'login' %}">Se connecter</a></p>
+{% endif %}
+<table border="1">
+  <thead>
+    <tr><th>Username</th><th>Nom</th><th>CIN</th><th>Téléphone</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for patient in patients %}
+    <tr>
+      <td>{{ patient.username }}</td>
+      <td>{{ patient.last_name }} {{ patient.first_name }}</td>
+      <td>{{ patient.national_id }}</td>
+      <td>{{ patient.phone }}</td>
+      <td><a href="{% url 'mes_rdv' patient.id %}">Mes rendez-vous</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Aucun patient trouvé.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'home' %}">« Accueil</a>
+{% endblock %}

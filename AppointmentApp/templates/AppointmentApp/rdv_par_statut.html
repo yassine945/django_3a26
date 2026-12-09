@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Rendez-vous : {{ statut_label }}{% endblock %}
+{% block content %}
+<h1>Rendez-vous : {{ statut_label }}</h1>
+<table border="1">
+  <thead>
+    <tr><th>Date</th><th>Médecin</th><th>Patient</th><th>Durée</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for rdv in rendez_vous %}
+    <tr>
+      <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+      <td>{{ rdv.doctor.username }}</td>
+      <td>{{ rdv.patient.username }}</td>
+      <td>{{ rdv.duration_minutes }} min</td>
+      <td><a href="{{ rdv.get_absolute_url }}">Détails</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Aucun rendez-vous avec ce statut.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'appointment_list' %}">« Tous les rendez-vous</a>
+{% endblock %}

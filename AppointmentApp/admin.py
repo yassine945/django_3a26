@@ -1,63 +1,76 @@
-from django.utils import timezone
 from datetime import timedelta
+
 from django.contrib import admin
-from .models import Appointment
+from django.utils import timezone
+
+from .models import Appointment, Status
 
 
-# Register your models here.
-#admin.site.register(Appointment)
-def confirmed_appointments(modeladmin, request, queryset):
-    queryset.update(status='confirmed')
+class AppointmentInline(admin.StackedInline):
+    """Historique des rendez-vous affiché dans la fiche du patient."""
+    model = Appointment
+    extra = 0
+    fields = ('doctor', 'appointment_date', 'duration_minutes', 'status', 'reason', 'prescription')
+    autocomplete_fields = ('doctor',)
+    show_change_link = True
 
 
+class DateRangeFilter(admin.SimpleListFilter):
+    title = 'date du rendez-vous'
+    parameter_name = 'periode'
 
-class DateAppointmentFilter(admin.SimpleListFilter):
-    title = 'date du rdv'
-    parameter_name = 'filter'
-   
     def lookups(self, request, model_admin):
         return (
-            ('today', 'Today'),
-            ('this_week', 'This Week'),
-            ('this_month', 'This Month'),
+            ('today', "Aujourd'hui"),
+            ('week', 'Cette semaine'),
+            ('upcoming', 'À venir'),
         )
 
     def queryset(self, request, queryset):
-        today = timezone.now()
+        today = timezone.localdate()
         if self.value() == 'today':
-            return queryset.filter(appointment_date__date=today.date())
+            return queryset.filter(appointment_date__date=today)
+        if self.value() == 'week':
+            week_start = today - timedelta(days=today.weekday())  # lundi
+            week_end = week_start + timedelta(days=6)              # dimanche
+            return queryset.filter(appointment_date__date__range=(week_start, week_end))
         if self.value() == 'upcoming':
-            return queryset.filter(appointment_date__date__gt=today.date())
-        if self.value() == 'this_week':
-            start=today - timedelta(days=today.weekday())
-            end=start + timedelta(days=6)
-            return queryset.filter(appointment_date__date__range=(start.date(), end.date()))
+            return queryset.filter(appointment_date__gt=timezone.now())
         return queryset
+
+
+@admin.action(description='Confirmer les rendez-vous sélectionnés')
+def confirmer_rdv(modeladmin, request, queryset):
+    # update() : une seule requête SQL, sans save() ni clean()
+    nb = queryset.update(status=Status.CONFIRMED)
+    modeladmin.message_user(request, f'{nb} rendez-vous confirmé(s).')
+
+
+@admin.action(description='Annuler les rendez-vous sélectionnés')
+def annuler_rdv(modeladmin, request, queryset):
+    nb = queryset.update(status=Status.CANCELLED)
+    modeladmin.message_user(request, f'{nb} rendez-vous annulé(s).')
 
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ('reason', 'status','duration_minutes', 'appointment_date')
-    list_filter = ('status', 'appointment_date' , DateAppointmentFilter)
-    list_editable = ('status', 'duration_minutes')
-    search_fields = ('reason', 'status', 'appointment_date')
-    actions = [confirmed_appointments]
-    ordering = ('appointment_date',)
-    list_per_page = 2
-    fieldsets = (
-        ('Description', {
-            'fields': ('reason', 'status', 'prescription')
-        }),
-        ("date + duration", {
-            'fields': ('appointment_date', 'duration_minutes')
-        }),
-        ("patient/doctor", {
-            'fields': ('patient', 'doctor')
-        }),
-        ("planification", {
-            'fields': ('created_at', 'updated_at')
-        }),
-
-
+    list_display = ('appointment_date', 'doctor', 'patient', 'duration_minutes', 'status')
+    list_filter = ('status', 'doctor', DateRangeFilter)
+    search_fields = (
+        'patient__last_name',
+        'patient__national_id',
+        'doctor__last_name',
+        'doctor__license_number',
     )
+    ordering = ('-appointment_date',)
     readonly_fields = ('created_at', 'updated_at')
+    autocomplete_fields = ('doctor', 'patient')
+    list_per_page = 10
+    date_hierarchy = 'appointment_date'
+    actions = [confirmer_rdv, annuler_rdv]
+    fieldsets = (
+        ('Participants', {'fields': ('doctor', 'patient')}),
+        ('Planification', {'fields': ('appointment_date', 'duration_minutes', 'status')}),
+        ('Dossier', {'fields': ('reason', 'prescription')}),
+        ('Suivi', {'fields': ('created_at', 'updated_at')}),
+    )

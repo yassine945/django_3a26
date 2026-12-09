@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Rendez-vous{% endblock %}
+{% block content %}
+<h1>Détails du rendez-vous</h1>
+<ul>
+  <li>Date : {{ appointment.appointment_date|date:"d/m/Y H:i" }}</li>
+  <li>Médecin : {{ appointment.doctor.username }}</li>
+  <li>Patient : {{ appointment.patient.username }}</li>
+  <li>Durée : {{ appointment.duration_minutes }} min</li>
+  <li>Statut : {{ appointment.get_status_display }}</li>
+  <li>Motif : {{ appointment.reason }}</li>
+  <li>Ordonnance :
+    {% if appointment.prescription %}
+      <a href="{{ appointment.prescription.url }}">Voir l'ordonnance</a>
+    {% else %}
+      Aucune ordonnance
+    {% endif %}
+  </li>
+  <li>Créé le {{ appointment.created_at|date:"d/m/Y H:i" }} — modifié le {{ appointment.updated_at|date:"d/m/Y H:i" }}</li>
+</ul>
+<a href="{% url 'appointment_list' %}">« Retour à la liste</a>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Spécialités{% endblock %}
+{% block content %}
+<h1>Liste des spécialités</h1>
+<p><a href="{% url 'ajouter_specialite' %}">+ Ajouter une spécialité</a></p>
+<ul>
+  {% for specialite in specialites %}
+  <li><a href="{% url 'detail_specialite' specialite.id %}">{{ specialite.name }}</a></li>
+  {% empty %}
+  <li>Aucune spécialité.</li>
+  {% endfor %}
+</ul>
+<a href="{% url 'home' %}">« Accueil</a>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Rendez-vous{% endblock %}
+{% block content %}
+<h1>Liste des rendez-vous</h1>
+<p>Par statut :
+  <a href="{% url 'rdv_par_statut' 'en-attente' %}">en attente</a> |
+  <a href="{% url 'rdv_par_statut' 'confirme' %}">confirmés</a> |
+  <a href="{% url 'rdv_par_statut' 'annule' %}">annulés</a>
+</p>
+<table border="1">
+  <thead>
+    <tr><th>Date</th><th>Médecin</th><th>Patient</th><th>Durée</th><th>Statut</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for appointment in appointments %}
+    <tr>
+      <td>{{ appointment.appointment_date|date:"d/m/Y H:i" }}</td>
+      <td>{{ appointment.doctor.username }}</td>
+      <td>{{ appointment.patient.username }}</td>
+      <td>{{ appointment.duration_minutes }} min</td>
+      <td>{{ appointment.get_status_display }}</td>
+      <td><a href="{{ appointment.get_absolute_url }}">Détails</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Aucun rendez-vous.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'home' %}">« Accueil</a>
+{% endblock %}

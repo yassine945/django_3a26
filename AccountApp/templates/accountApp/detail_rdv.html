@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Détails du rendez-vous{% endblock %}
+{% block content %}
+<h1>Détails du rendez-vous</h1>
+<ul>
+  <li>Patient : {{ patient.username }}</li>
+  <li>Date : {{ rdv.appointment_date|date:"d/m/Y H:i" }}</li>
+  <li>Médecin : {{ rdv.doctor.username }}</li>
+  <li>Durée : {{ rdv.duration_minutes }} min</li>
+  <li>Statut : {{ rdv.get_status_display }}</li>
+  <li>Motif : {{ rdv.reason }}</li>
+  <li>Ordonnance :
+    {% if rdv.prescription %}
+      <a href="{{ rdv.prescription.url }}">Voir l'ordonnance</a>
+    {% else %}
+      Aucune ordonnance
+    {% endif %}
+  </li>
+</ul>
+<a href="{% url 'mes_rdv' patient.id %}">« Retour à mes rendez-vous</a>
+{% endblock %}
